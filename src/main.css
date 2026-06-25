@@ -89,6 +89,95 @@ body {
 .orb-float-delay { animation: float-orb 8s ease-in-out infinite 2s; }
 
 /* ═══════════════════════════════════════════════
+   LEARNING STREAK — FLAME ICON
+   ═══════════════════════════════════════════════ */
+
+/* Wrapper: relative for ember positioning, same size as other icon containers */
+.streak-flame-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Glassmorphism circle container */
+.streak-flame-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,145,0,0.18), rgba(255,145,0,0.05));
+  border: 1px solid rgba(255,145,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 10px 2px rgba(255,140,0,0.12), 0 0 24px 4px rgba(255,140,0,0.06);
+  animation: streakGlowPulse 2s ease-in-out infinite;
+  transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+.streak-flame-wrap:hover .streak-flame-circle {
+  transform: scale(1.08) rotate(2deg);
+  box-shadow: 0 0 16px 4px rgba(255,140,0,0.22), 0 0 36px 8px rgba(255,140,0,0.1);
+}
+
+/* Dark mode circle adjustments */
+.dark .streak-flame-circle {
+  background: radial-gradient(circle, rgba(255,145,0,0.22), rgba(255,145,0,0.08));
+  border-color: rgba(255,145,0,0.28);
+  box-shadow: 0 0 12px 3px rgba(255,140,0,0.18), 0 0 28px 6px rgba(255,140,0,0.08);
+}
+
+/* Glow pulse animation */
+@keyframes streakGlowPulse {
+  0%, 100% { box-shadow: 0 0 10px 2px rgba(255,140,0,0.12), 0 0 24px 4px rgba(255,140,0,0.06); }
+  50%      { box-shadow: 0 0 14px 4px rgba(255,140,0,0.2), 0 0 32px 8px rgba(255,140,0,0.1); }
+}
+
+/* Flame SVG flicker */
+.streak-flame-svg {
+  animation: streakFlameFlicker 2.2s ease-in-out infinite;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 0 3px rgba(255,138,0,0.4));
+}
+
+@keyframes streakFlameFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  15%      { transform: scaleY(1.06) scaleX(0.95); }
+  30%      { transform: scaleY(0.96) scaleX(1.03); }
+  50%      { transform: scaleY(1.04) scaleX(0.97); }
+  70%      { transform: scaleY(0.97) scaleX(1.04); }
+  85%      { transform: scaleY(1.03) scaleX(0.97); }
+}
+
+/* Floating ember particles */
+.streak-ember {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+
+.streak-ember-1 { width: 2.5px; height: 2.5px; background: #FFC83D; left: 10px; bottom: 22px; animation: streakEmberRise 2.6s ease-out infinite 0.2s; }
+.streak-ember-2 { width: 2px; height: 2px; background: #FF8A00; left: 20px; bottom: 20px; animation: streakEmberRise 3.0s ease-out infinite 0.9s; }
+.streak-ember-3 { width: 2px; height: 2px; background: #FFC83D; left: 7px; bottom: 19px; animation: streakEmberRise 2.4s ease-out infinite 1.5s; }
+.streak-ember-4 { width: 1.5px; height: 1.5px; background: #FF8A00; left: 24px; bottom: 24px; animation: streakEmberRise 3.4s ease-out infinite 0.4s; }
+.streak-ember-5 { width: 1.5px; height: 1.5px; background: #FFC83D; left: 14px; bottom: 26px; animation: streakEmberRise 2.8s ease-out infinite 1.9s; }
+
+@keyframes streakEmberRise {
+  0%   { opacity: 0; transform: translateY(0) scale(1); }
+  15%  { opacity: 0.8; }
+  55%  { opacity: 0.35; }
+  100% { opacity: 0; transform: translateY(-22px) translateX(4px) scale(0.15); }
+}
+
+/* ═══════════════════════════════════════════════
    GLOBAL UTILITIES
    ═══════════════════════════════════════════════ */
 
@@ -479,4 +568,27 @@ body {
 /* Global focus and rings overrides */
 .dark .ring-white {
   --tw-ring-color: var(--bg-card) !important;
+}
+
+@keyframes flash-highlight {
+  0% {
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.45);
+    border-color: #22C55E !important;
+    transform: scale(1.015);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.6);
+    border-color: #22C55E !important;
+    transform: scale(1.015);
+  }
+  100% {
+    box-shadow: 0 0 0 0px rgba(34, 197, 94, 0);
+    border-color: inherit;
+    transform: scale(1);
+  }
+}
+
+.flash-highlight-effect {
+  animation: flash-highlight 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  z-index: 10;
 }

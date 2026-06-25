@@ -1,12 +1,25 @@
 import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { User, Lock, Bell, Palette, Save, Eye, EyeOff, Check, Mail, Phone, MapPin, Calendar, Building, BookOpen } from 'lucide-react'
 import PageWrapper from '../components/PageWrapper'
 import { student } from '../data/mockData'
 
 const TABS = ['Personal Info', 'Academic Info', 'Password', 'Notifications', 'Theme']
 
+const initialPersonalInfo = {
+  name: student.name,
+  email: 'aditi.sharma@smartschool.edu',
+  phone: '+91 98765 43210',
+  dob: '15 Mar 2004',
+  bloodGroup: student.bloodGroup,
+  address: '12, Anna Nagar, Chennai – 600040',
+  guardianName: student.parentName,
+  guardianPhone: '+91 98765 43211',
+}
+
 export default function StudentProfileSettings() {
+  const [personalInfo, setPersonalInfo] = useState(initialPersonalInfo)
+  const [showApprovalModal, setShowApprovalModal] = useState(false)
   const [activeTab, setActiveTab] = useState('Personal Info')
   const [showPassword, setShowPassword] = useState(false)
   const [notifPrefs, setNotifPrefs] = useState({
@@ -15,7 +28,17 @@ export default function StudentProfileSettings() {
   const [theme, setTheme] = useState('light')
   const [saved, setSaved] = useState(false)
 
-  const handleSave = () => { setSaved(true); setTimeout(() => setSaved(false), 2000) }
+  const handleSave = () => {
+    const isChanged = Object.keys(initialPersonalInfo).some(
+      key => personalInfo[key] !== initialPersonalInfo[key]
+    )
+    if (isChanged) {
+      setShowApprovalModal(true)
+    } else {
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    }
+  }
 
   const toggleNotif = (key) => setNotifPrefs(prev => ({ ...prev, [key]: !prev[key] }))
 
@@ -63,18 +86,23 @@ export default function StudentProfileSettings() {
             <h3 className="font-bold text-sm text-[#0F172A] mb-6">Personal Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {[
-                { label: 'Full Name', value: student.name, icon: User },
-                { label: 'Email Address', value: 'aditi.sharma@smartschool.edu', icon: Mail },
-                { label: 'Phone Number', value: '+91 98765 43210', icon: Phone },
-                { label: 'Date of Birth', value: '15 Mar 2004', icon: Calendar },
-                { label: 'Blood Group', value: student.bloodGroup, icon: User },
-                { label: 'Address', value: '12, Anna Nagar, Chennai – 600040', icon: MapPin },
-                { label: 'Guardian Name', value: student.parentName, icon: User },
-                { label: 'Guardian Phone', value: '+91 98765 43211', icon: Phone },
-              ].map(({ label, value, icon: Icon }) => (
+                { key: 'name', label: 'Full Name', value: personalInfo.name, icon: User },
+                { key: 'email', label: 'Email Address', value: personalInfo.email, icon: Mail },
+                { key: 'phone', label: 'Phone Number', value: personalInfo.phone, icon: Phone },
+                { key: 'dob', label: 'Date of Birth', value: personalInfo.dob, icon: Calendar },
+                { key: 'bloodGroup', label: 'Blood Group', value: personalInfo.bloodGroup, icon: User },
+                { key: 'address', label: 'Address', value: personalInfo.address, icon: MapPin },
+                { key: 'guardianName', label: 'Guardian Name', value: personalInfo.guardianName, icon: User },
+                { key: 'guardianPhone', label: 'Guardian Phone', value: personalInfo.guardianPhone, icon: Phone },
+              ].map(({ key, label, value, icon: Icon }) => (
                 <div key={label}>
                   <label className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5 mb-2"><Icon size={12} /> {label}</label>
-                  <input type="text" defaultValue={value} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#0F172A] focus:border-[#22C55E] focus:ring-2 focus:ring-[#22C55E]/10 outline-none transition-all" />
+                  <input
+                    type="text"
+                    value={value}
+                    onChange={(e) => setPersonalInfo(prev => ({ ...prev, [key]: e.target.value }))}
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#0F172A] focus:border-[#22C55E] focus:ring-2 focus:ring-[#22C55E]/10 outline-none transition-all"
+                  />
                 </div>
               ))}
             </div>
@@ -196,6 +224,51 @@ export default function StudentProfileSettings() {
           </div>
         )}
       </motion.div>
+
+      <AnimatePresence>
+        {showApprovalModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowApprovalModal(false)}
+              className="absolute inset-0 bg-slate-950/60 backdrop-blur-md"
+            />
+
+            {/* Modal Card */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl p-6 text-[#0F172A] dark:text-white"
+            >
+              <h3 className="font-sans text-base font-bold text-[#0F172A] dark:text-white mb-2">
+                Request Submitted
+              </h3>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed mb-6">
+                Your profile update request has been sent to the facilitator for approval. Your information will be updated after the request is approved.
+              </p>
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => setShowApprovalModal(false)}
+                  className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold rounded-xl text-[#64748B] dark:text-slate-400 transition-colors"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => setShowApprovalModal(false)}
+                  className="px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
+                >
+                  OK
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </PageWrapper>
   )
 }

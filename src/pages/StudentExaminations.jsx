@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Calendar, Download, Award, TrendingUp, BarChart3 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
@@ -6,27 +7,27 @@ import PageWrapper from '../components/PageWrapper'
 import { student } from '../data/mockData'
 
 const EXAMS = [
-  { id: 1, subject: 'Mathematics', date: '20 Jun 2026', time: '09:00 AM', venue: 'Hall A', type: 'Final', daysLeft: 13 },
-  { id: 2, subject: 'Physics', date: '23 Jun 2026', time: '09:00 AM', venue: 'Hall B', type: 'Final', daysLeft: 16 },
-  { id: 3, subject: 'Chemistry', date: '26 Jun 2026', time: '09:00 AM', venue: 'Lab 1', type: 'Final', daysLeft: 19 },
-  { id: 4, subject: 'English', date: '29 Jun 2026', time: '09:00 AM', venue: 'Hall C', type: 'Final', daysLeft: 22 },
-  { id: 5, subject: 'Computer Science', date: '02 Jul 2026', time: '09:00 AM', venue: 'Lab 2', type: 'Final', daysLeft: 25 },
+  { id: 1, subject: 'Data Structures', date: '20 Jun 2026', time: '09:00 AM', venue: 'Hall A', type: 'Final', daysLeft: 13 },
+  { id: 2, subject: 'Database Management Systems', date: '23 Jun 2026', time: '09:00 AM', venue: 'Hall B', type: 'Final', daysLeft: 16 },
+  { id: 3, subject: 'Artificial Intelligence Lab', date: '26 Jun 2026', time: '09:00 AM', venue: 'Lab 1', type: 'Final', daysLeft: 19 },
+  { id: 4, subject: 'Probability & Statistics', date: '29 Jun 2026', time: '09:00 AM', venue: 'Hall C', type: 'Final', daysLeft: 22 },
+  { id: 5, subject: 'Software Engineering', date: '02 Jul 2026', time: '09:00 AM', venue: 'Lab 2', type: 'Final', daysLeft: 25 },
 ]
 
 const INTERNAL_MARKS = [
-  { subject: 'Mathematics', ca1: 24, ca2: 23, ca3: 25, total: 72, max: 75 },
-  { subject: 'Physics', ca1: 20, ca2: 22, ca3: 21, total: 63, max: 75 },
-  { subject: 'Chemistry', ca1: 18, ca2: 20, ca3: 22, total: 60, max: 75 },
-  { subject: 'English', ca1: 23, ca2: 24, ca3: 24, total: 71, max: 75 },
-  { subject: 'Computer Sci.', ca1: 25, ca2: 24, ca3: 25, total: 74, max: 75 },
+  { subject: 'Data Structures', ca1: 24, ca2: 23, ca3: 25, total: 72, max: 75 },
+  { subject: 'Database Management Systems', ca1: 20, ca2: 22, ca3: 21, total: 63, max: 75 },
+  { subject: 'Artificial Intelligence Lab', ca1: 18, ca2: 20, ca3: 22, total: 60, max: 75 },
+  { subject: 'Probability & Statistics', ca1: 23, ca2: 24, ca3: 24, total: 71, max: 75 },
+  { subject: 'Software Engineering', ca1: 25, ca2: 24, ca3: 25, total: 74, max: 75 },
 ]
 
 const SEMESTER_RESULTS = [
-  { subject: 'Mathematics', grade: 'A+', gpa: 10, marks: 95, max: 100 },
-  { subject: 'Physics', grade: 'A', gpa: 9, marks: 88, max: 100 },
-  { subject: 'Chemistry', grade: 'B+', gpa: 8, marks: 76, max: 100 },
-  { subject: 'English', grade: 'A+', gpa: 10, marks: 92, max: 100 },
-  { subject: 'Computer Sci.', grade: 'A', gpa: 9, marks: 90, max: 100 },
+  { subject: 'Data Structures', grade: 'A+', gpa: 10, marks: 95, max: 100 },
+  { subject: 'Database Management Systems', grade: 'A', gpa: 9, marks: 88, max: 100 },
+  { subject: 'Artificial Intelligence Lab', grade: 'B+', gpa: 8, marks: 76, max: 100 },
+  { subject: 'Probability & Statistics', grade: 'A+', gpa: 10, marks: 92, max: 100 },
+  { subject: 'Software Engineering', grade: 'A', gpa: 9, marks: 90, max: 100 },
 ]
 
 const PERFORMANCE_TREND = [
@@ -34,11 +35,37 @@ const PERFORMANCE_TREND = [
 ]
 
 const SUBJECT_COMPARISON = [
-  { subject: 'Math', score: 95 }, { subject: 'Phy', score: 88 }, { subject: 'Chem', score: 76 }, { subject: 'Eng', score: 92 }, { subject: 'CS', score: 90 },
+  { subject: 'DS', score: 95 }, { subject: 'DBMS', score: 88 }, { subject: 'AI Lab', score: 76 }, { subject: 'P&S', score: 92 }, { subject: 'SE', score: 90 },
 ]
 
 export default function StudentExaminations() {
-  const [showHallTicket, setShowHallTicket] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [highlightedSection, setHighlightedSection] = useState(null)
+  
+  const scheduleRef = useRef(null)
+  const internalRef = useRef(null)
+
+  useEffect(() => {
+    if (location.state && location.state.highlightSection) {
+      const sec = location.state.highlightSection
+      setHighlightedSection(sec)
+
+      const timer = setTimeout(() => {
+        setHighlightedSection(null)
+      }, 1500)
+      return () => clearTimeout(timer)
+    }
+  }, [location.state])
+
+  useEffect(() => {
+    if (highlightedSection) {
+      const ref = highlightedSection === 'exam-schedule' ? scheduleRef : highlightedSection === 'internal-marks' ? internalRef : null
+      if (ref && ref.current) {
+        ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
+  }, [highlightedSection])
 
   const cgpa = (SEMESTER_RESULTS.reduce((s, r) => s + r.gpa, 0) / SEMESTER_RESULTS.length).toFixed(2)
 
@@ -50,10 +77,18 @@ export default function StudentExaminations() {
       </div>
 
       {/* Upcoming Schedule */}
-      <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
-        <div className="flex items-center justify-between mb-6">
+      <div 
+        ref={scheduleRef}
+        className={`bg-white rounded-[20px] border p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)] transition-all ${
+          highlightedSection === 'exam-schedule' ? 'flash-highlight-effect border-emerald-500' : 'border-[#E2E8F0]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <h3 className="font-bold text-sm text-[#0F172A] flex items-center gap-1.5"><Calendar size={16} className="text-[#64748B]" /> Upcoming Examination Schedule</h3>
-          <button onClick={() => setShowHallTicket(!showHallTicket)} className="flex items-center gap-1.5 px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-xl text-xs font-bold transition-colors">
+          <button 
+            onClick={() => navigate('/student/hall-ticket')} 
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-xl text-xs font-bold transition-colors shadow-sm"
+          >
             <Download size={14} /> Hall Ticket
           </button>
         </div>
@@ -78,33 +113,14 @@ export default function StudentExaminations() {
         </div>
       </div>
 
-      {/* Hall Ticket Modal */}
-      {showHallTicket && (
-        <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-lg">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-            <div>
-              <h3 className="font-bold text-sm text-[#0F172A]">Hall Ticket – Final Examinations 2026</h3>
-              <p className="text-[10px] text-[#64748B] mt-0.5">SmartSchool Academy • Academic Year 2025-26</p>
-            </div>
-            <button onClick={() => alert('Downloading PDF...')} className="flex items-center gap-1.5 px-3 py-1.5 border border-[#E2E8F0] hover:bg-slate-50 rounded-xl text-xs font-bold text-[#64748B] transition-colors"><Download size={12} /> Download PDF</button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="flex flex-col items-center gap-3">
-              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150" alt="Student" className="w-24 h-24 rounded-2xl object-cover border-2 border-[#E2E8F0]" />
-              <p className="font-bold text-sm text-[#0F172A]">{student.name}</p>
-            </div>
-            <div className="col-span-2 grid grid-cols-2 gap-3 text-xs">
-              {[['Register No.', '22AD056'], ['Class', student.class], ['Department', 'AI & Data Science'], ['Year', 'III Year'], ['Section', 'A'], ['Blood Group', student.bloodGroup]].map(([l, v]) => (
-                <div key={l}><p className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">{l}</p><p className="font-bold text-[#0F172A] mt-0.5">{v}</p></div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      )}
-
       {/* Internal Assessment & Semester Results */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
+        <div 
+          ref={internalRef}
+          className={`bg-white rounded-[20px] border p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)] transition-all ${
+            highlightedSection === 'internal-marks' ? 'flash-highlight-effect border-emerald-500' : 'border-[#E2E8F0]'
+          }`}
+        >
           <h3 className="font-bold text-sm text-[#0F172A] mb-6">Internal Assessment Marks</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs font-semibold">
@@ -129,7 +145,15 @@ export default function StudentExaminations() {
         <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold text-sm text-[#0F172A]">Semester Results</h3>
-            <span className="text-xs font-bold text-[#22C55E] bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">CGPA: {cgpa}</span>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => alert('Viewing semester history...')}
+                className="font-inter text-xs font-medium text-[#22C55E] hover:text-[#16A34A] transition-colors"
+              >
+                View History
+              </button>
+              <span className="text-xs font-bold text-[#22C55E] bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">CGPA: {cgpa}</span>
+            </div>
           </div>
           <div className="space-y-3">
             {SEMESTER_RESULTS.map(r => (

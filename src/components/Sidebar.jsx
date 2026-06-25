@@ -15,7 +15,6 @@ const MENU_CONFIG = {
     { to: '/student/assignments',      label: 'Assignments',       icon: BookOpen },
     { to: '/student/examinations',     label: 'Examinations',      icon: Calendar },
     { to: '/student/ai-insights',      label: 'AI Insights',       icon: Sparkles },
-    { to: '/student/digital-id',       label: 'Digital ID',        icon: CreditCard },
     { to: '/student/notifications',    label: 'Notifications',     icon: Bell },
     { to: '/student/profile-settings', label: 'Settings',          icon: Settings },
     { to: '/student/help-support',     label: 'Help & Support',    icon: HelpCircle },

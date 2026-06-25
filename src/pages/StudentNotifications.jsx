@@ -1,32 +1,79 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Bell, BookOpen, Calendar, AlertTriangle, Megaphone, ChevronRight, Check, Filter } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Bell, BookOpen, Calendar, AlertTriangle, Megaphone, ChevronRight, Check, Filter, Sparkles } from 'lucide-react'
 import PageWrapper from '../components/PageWrapper'
+import { useApp } from '../context/AppContext'
 
 const FILTERS = ['All', 'Assignments', 'Examinations', 'Attendance', 'Announcements', 'General']
 
-const NOTIFICATIONS = [
-  { id: 1, type: 'Assignments', title: 'Mathematics Assignment Due Tomorrow', desc: 'Algebra Worksheet – Chapter 5 is due on June 10, 2026. Submit before 11:59 PM.', time: '2 hours ago', read: false, icon: BookOpen, color: 'text-[#3B82F6]', bg: 'bg-blue-50' },
-  { id: 2, type: 'Examinations', title: 'Final Exam Schedule Released', desc: 'Final examinations begin June 20, 2026. Download your hall ticket from the Examinations module.', time: '5 hours ago', read: false, icon: Calendar, color: 'text-[#8B5CF6]', bg: 'bg-violet-50' },
-  { id: 3, type: 'Attendance', title: 'Attendance Warning – Chemistry', desc: 'Your attendance in Chemistry is 88%. Maintain above 85% to avoid shortage.', time: '1 day ago', read: false, icon: AlertTriangle, color: 'text-[#F59E0B]', bg: 'bg-amber-50' },
-  { id: 4, type: 'Announcements', title: 'Cultural Fest Registration Open', desc: 'Annual cultural fest "Spectra 2026" registrations open. Last date: June 15, 2026.', time: '1 day ago', read: true, icon: Megaphone, color: 'text-[#22C55E]', bg: 'bg-emerald-50' },
-  { id: 5, type: 'Assignments', title: 'Physics Lab Report Graded', desc: 'You scored 85/100 on Newton Laws Lab Report. Check teacher feedback in Assignments.', time: '2 days ago', read: true, icon: BookOpen, color: 'text-[#3B82F6]', bg: 'bg-blue-50' },
-  { id: 6, type: 'General', title: 'Library Book Return Reminder', desc: '"Data Structures & Algorithms" is due for return on June 12, 2026.', time: '2 days ago', read: true, icon: Bell, color: 'text-[#64748B]', bg: 'bg-slate-50' },
-  { id: 7, type: 'Announcements', title: 'Sports Day – June 25', desc: 'Annual sports day on June 25. All students must report to the ground by 8:00 AM.', time: '3 days ago', read: true, icon: Megaphone, color: 'text-[#22C55E]', bg: 'bg-emerald-50' },
-  { id: 8, type: 'Examinations', title: 'Internal Assessment Marks Published', desc: 'CA-3 marks for all subjects are published. Check the Examinations module.', time: '4 days ago', read: true, icon: Calendar, color: 'text-[#8B5CF6]', bg: 'bg-violet-50' },
-  { id: 9, type: 'Attendance', title: 'Late Entry Recorded', desc: 'A late entry was recorded on June 3 at 08:42 AM. Reason: Bus delayed.', time: '5 days ago', read: true, icon: AlertTriangle, color: 'text-[#F59E0B]', bg: 'bg-amber-50' },
-  { id: 10, type: 'General', title: 'Fee Payment Due – Sem 4', desc: 'Semester 4 fee payment of ₹45,000 is due by June 30, 2026.', time: '1 week ago', read: true, icon: Bell, color: 'text-[#64748B]', bg: 'bg-slate-50' },
-]
+const ICON_MAP = {
+  BookOpen: BookOpen,
+  Calendar: Calendar,
+  AlertTriangle: AlertTriangle,
+  Megaphone: Megaphone,
+  Bell: Bell,
+  Sparkles: Sparkles
+}
 
 export default function StudentNotifications() {
+  const { notifications, setNotifications } = useApp()
   const [filter, setFilter] = useState('All')
-  const [notifications, setNotifications] = useState(NOTIFICATIONS)
+  const navigate = useNavigate()
 
-  const filtered = filter === 'All' ? notifications : notifications.filter(n => n.type === filter)
-  const unreadCount = notifications.filter(n => !n.read).length
+  const list = notifications || []
+  const filtered = filter === 'All' ? list : list.filter(n => n.type === filter)
+  const unreadCount = list.filter(n => !n.read).length
 
-  const markAllRead = () => setNotifications(prev => prev.map(n => ({ ...n, read: true })))
-  const markRead = (id) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n))
+  const markAllRead = () => {
+    const updated = list.map(n => ({ ...n, read: true }))
+    setNotifications(updated)
+  }
+
+  const handleNotificationClick = (n) => {
+    // 1. Mark as read
+    const updated = list.map(notif => notif.id === n.id ? { ...notif, read: true } : notif)
+    setNotifications(updated)
+
+    // 2. Navigate based on notification ID
+    switch (n.id) {
+      case 1: // Mathematics Assignment Due Tomorrow
+        navigate('/student/assignments', { state: { highlightId: 9, tab: 'Pending' } })
+        break
+      case 2: // Final Exam Schedule Released
+        navigate('/student/examinations', { state: { highlightSection: 'exam-schedule' } })
+        break
+      case 3: // Attendance Warning - Chemistry
+        navigate('/student/attendance', { state: { highlightSubject: 'Chemistry' } })
+        break
+      case 4: // Cultural Fest Registration Open
+        navigate('/student/announcements', { state: { highlightId: 101 } })
+        break
+      case 5: // Physics Lab Report Graded
+        navigate('/student/assignments', { state: { highlightId: 10, tab: 'Graded' } })
+        break
+      case 6: // Library Book Return Reminder
+        navigate('/student/library', { state: { highlightId: 201 } })
+        break
+      case 7: // Sports Day - June 25
+        navigate('/student/announcements', { state: { highlightId: 102 } })
+        break
+      case 8: // Internal Assessment Marks Published
+        navigate('/student/examinations', { state: { highlightSection: 'internal-marks' } })
+        break
+      case 9: // Late Entry Recorded
+        navigate('/student/attendance', { state: { highlightHistory: 'Late' } })
+        break
+      case 10: // Fee Payment Due - Sem 4
+        navigate('/fees')
+        break
+      case 11: // New Study Recommendation
+        navigate('/student/ai-insights', { state: { highlightRecommendation: 'Practice Algebra Chapter 5' } })
+        break
+      default:
+        break
+    }
+  }
 
   return (
     <PageWrapper>
@@ -54,26 +101,29 @@ export default function StudentNotifications() {
 
       {/* Notification List */}
       <div className="space-y-2">
-        {filtered.map((n, idx) => (
-          <motion.div key={n.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.03 }}
-            onClick={() => markRead(n.id)}
-            className={`flex items-start gap-4 p-4 rounded-2xl border transition-all cursor-pointer ${n.read ? 'bg-white border-[#E2E8F0] hover:bg-slate-50/50' : 'bg-emerald-50/30 border-emerald-100 hover:bg-emerald-50/50'}`}>
-            <div className={`inline-flex p-2.5 rounded-xl shrink-0 ${n.bg}`}>
-              <n.icon size={18} className={n.color} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className={`text-sm leading-snug ${n.read ? 'font-semibold text-[#0F172A]' : 'font-bold text-[#0F172A]'}`}>{n.title}</h3>
-                {!n.read && <div className="w-2 h-2 rounded-full bg-[#22C55E] shrink-0 mt-1.5" />}
+        {filtered.map((n, idx) => {
+          const IconComponent = ICON_MAP[n.iconName] || Bell
+          return (
+            <motion.div key={n.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.03 }}
+              onClick={() => handleNotificationClick(n)}
+              className={`flex items-start gap-4 p-4 rounded-2xl border transition-all cursor-pointer ${n.read ? 'bg-white border-[#E2E8F0] hover:bg-slate-50/50' : 'bg-emerald-50/30 border-emerald-100 hover:bg-emerald-50/50'}`}>
+              <div className={`inline-flex p-2.5 rounded-xl shrink-0 ${n.bg}`}>
+                <IconComponent size={18} className={n.color} />
               </div>
-              <p className="text-xs text-[#64748B] mt-1 leading-relaxed line-clamp-2">{n.desc}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${n.bg} ${n.color}`}>{n.type}</span>
-                <span className="text-[10px] font-semibold text-[#94A3B8]">{n.time}</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className={`text-sm leading-snug ${n.read ? 'font-semibold text-[#0F172A]' : 'font-bold text-[#0F172A]'}`}>{n.title}</h3>
+                  {!n.read && <div className="w-2 h-2 rounded-full bg-[#22C55E] shrink-0 mt-1.5" />}
+                </div>
+                <p className="text-xs text-[#64748B] mt-1 leading-relaxed line-clamp-2">{n.desc}</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${n.bg} ${n.color}`}>{n.type}</span>
+                  <span className="text-[10px] font-semibold text-[#94A3B8]">{n.time}</span>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          )
+        })}
 
         {filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-3 py-20 text-center rounded-2xl border-2 border-dashed border-[#E2E8F0]">

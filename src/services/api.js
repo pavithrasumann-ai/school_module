@@ -8,7 +8,8 @@ function initStorage() {
   if (!localStorage.getItem('school_buses')) {
     localStorage.setItem('school_buses', JSON.stringify(mock.buses))
   }
-  if (!localStorage.getItem('school_notifications')) {
+  const storedNotifs = localStorage.getItem('school_notifications')
+  if (!storedNotifs || JSON.parse(storedNotifs).length < 10) {
     localStorage.setItem('school_notifications', JSON.stringify(mock.notifications))
   }
 }

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Streak — Premium Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════
+       CSS VARIABLES
+       ═══════════════════════════════════════════════ */
+    :root {
+      --card-bg: #111827;
+      --card-border: rgba(255,255,255,0.08);
+      --card-radius: 24px;
+      --card-size: 320px;
+
+      --flame-red: #FF4D00;
+      --flame-orange: #FF8A00;
+      --flame-yellow: #FFC83D;
+      --flame-glow: rgba(255,140,0,0.35);
+
+      --graph-start: #FF7A00;
+      --graph-end: #FFA726;
+
+      --text-primary: #F9FAFB;
+      --text-secondary: rgba(255,255,255,0.75);
+      --text-muted: rgba(255,255,255,0.4);
+
+      --transition-speed: 300ms;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET & PAGE
+       ═══════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0A0E1A;
+      background-image:
+        radial-gradient(ellipse at 30% 20%, rgba(255,106,0,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 80%, rgba(99,102,241,0.04) 0%, transparent 60%);
+      font-family: 'Inter', 'Poppins', -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CARD
+       ═══════════════════════════════════════════════ */
+    .streak-card {
+      position: relative;
+      width: var(--card-size);
+      height: var(--card-size);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: 28px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      cursor: default;
+      transition:
+        transform var(--transition-speed) cubic-bezier(0.22, 0.61, 0.36, 1),
+        box-shadow var(--transition-speed) cubic-bezier(0.22, 0.61, 0.36, 1);
+      box-shadow:
+        0 4px 24px rgba(0,0,0,0.35),
+        0 1px 3px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+      /* glassmorphism subtle inner */
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .streak-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--card-radius);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,140,0,0.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(255,122,0,0.03) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .streak-card:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        0 12px 48px rgba(255,106,0,0.12),
+        0 6px 20px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* ═══════════════════════════════════════════════
+       FLAME CIRCLE
+       ═══════════════════════════════════════════════ */
+    .flame-container {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .flame-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,140,0,0.18), rgba(255,140,0,0.05));
+      border: 1px solid rgba(255,140,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+      box-shadow: 0 0 18px 4px rgba(255,140,0,0.15), 0 0 40px 8px rgba(255,140,0,0.06);
+    }
+
+    .streak-card:hover .flame-circle {
+      transform: scale(1.08);
+      box-shadow: 0 0 24px 8px rgba(255,140,0,0.25), 0 0 56px 16px rgba(255,140,0,0.1);
+    }
+
+    /* Flame SVG flicker */
+    .flame-svg {
+      animation: flameFlicker 2.2s ease-in-out infinite;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 0 4px rgba(255,138,0,0.5));
+    }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      15%      { transform: scaleY(1.05) scaleX(0.96); }
+      30%      { transform: scaleY(0.97) scaleX(1.02); }
+      50%      { transform: scaleY(1.03) scaleX(0.98); }
+      70%      { transform: scaleY(0.98) scaleX(1.04); }
+      85%      { transform: scaleY(1.04) scaleX(0.97); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       EMBER PARTICLES
+       ═══════════════════════════════════════════════ */
+    .ember {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+    }
+
+    .ember-1 {
+      width: 3px; height: 3px;
+      background: var(--flame-yellow);
+      left: 22px; bottom: 40px;
+      animation: emberRise 2.8s ease-out infinite 0.2s;
+    }
+    .ember-2 {
+      width: 2px; height: 2px;
+      background: var(--flame-orange);
+      left: 32px; bottom: 38px;
+      animation: emberRise 3.2s ease-out infinite 0.8s;
+    }
+    .ember-3 {
+      width: 2.5px; height: 2.5px;
+      background: var(--flame-yellow);
+      left: 18px; bottom: 36px;
+      animation: emberRise 2.5s ease-out infinite 1.4s;
+    }
+    .ember-4 {
+      width: 2px; height: 2px;
+      background: var(--flame-orange);
+      left: 36px; bottom: 42px;
+      animation: emberRise 3.6s ease-out infinite 0.5s;
+    }
+    .ember-5 {
+      width: 1.5px; height: 1.5px;
+      background: var(--flame-yellow);
+      left: 26px; bottom: 44px;
+      animation: emberRise 2.9s ease-out infinite 1.8s;
+    }
+
+    @keyframes emberRise {
+      0%   { opacity: 0; transform: translateY(0) scale(1); }
+      15%  { opacity: 0.9; }
+      60%  { opacity: 0.5; }
+      100% { opacity: 0; transform: translateY(-38px) translateX(6px) scale(0.3); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       TITLE
+       ═══════════════════════════════════════════════ */
+    .streak-title {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ═══════════════════════════════════════════════
+       MAIN NUMBER
+       ═══════════════════════════════════════════════ */
+    .streak-number {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 2;
+      line-height: 1;
+    }
+
+    .streak-number .number {
+      font-family: 'Poppins', sans-serif;
+      font-size: 64px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FF6A00, #FFA726);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -2px;
+      filter: drop-shadow(0 2px 8px rgba(255,106,0,0.25));
+    }
+
+    .streak-number .label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      opacity: 0.92;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SUBTITLE
+       ═══════════════════════════════════════════════ */
+    .streak-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ═══════════════════════════════════════════════
+       BOTTOM GRAPH
+       ═══════════════════════════════════════════════ */
+    .graph-container {
+      width: 100%;
+      height: 56px;
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+    }
+
+    .graph-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Line draw animation */
+    .graph-line {
+      stroke-dasharray: 350;
+      stroke-dashoffset: 350;
+      animation: drawLine 1.6s cubic-bezier(0.33, 0, 0.2, 1) 0.4s forwards;
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Area fill fade-in */
+    .graph-area {
+      opacity: 0;
+      animation: fadeArea 0.8s ease 1.4s forwards;
+    }
+
+    @keyframes fadeArea {
+      to { opacity: 1; }
+    }
+
+    /* Endpoint pulse */
+    .graph-endpoint {
+      opacity: 0;
+      animation: showEndpoint 0.3s ease 1.8s forwards;
+    }
+
+    @keyframes showEndpoint {
+      to { opacity: 1; }
+    }
+
+    .endpoint-pulse {
+      animation: pulseGlow 2s ease-in-out infinite 2s;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { r: 6; opacity: 0.25; }
+      50%      { r: 10; opacity: 0.08; }
+    }
+
+    .endpoint-dot {
+      filter: drop-shadow(0 0 4px rgba(255,122,0,0.6));
+    }
+
+    /* Hover: graph glow */
+    .streak-card:hover .graph-line {
+      filter: drop-shadow(0 0 6px rgba(255,122,0,0.35));
+    }
+
+    /* ═══════════════════════════════════════════════
+       CARD FLOAT ANIMATION
+       ═══════════════════════════════════════════════ */
+    .streak-card {
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    .streak-card:hover {
+      animation: none;
+      transform: translateY(-6px);
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE
+       ═══════════════════════════════════════════════ */
+    @media (max-width: 360px) {
+      :root { --card-size: 290px; }
+      .streak-number .number { font-size: 52px; }
+      .streak-number .label  { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="streak-card" id="streakCard">
+
+    <!-- ── Flame Circle ── -->
+    <div class="flame-container">
+      <div class="ember ember-1"></div>
+      <div class="ember ember-2"></div>
+      <div class="ember ember-3"></div>
+      <div class="ember ember-4"></div>
+      <div class="ember ember-5"></div>
+
+      <div class="flame-circle">
+        <svg class="flame-svg" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fgOuter" x1="16" y1="28" x2="16" y2="2" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#FF4D00" />
+              <stop offset="40%"  stop-color="#FF8A00" />
+              <stop offset="100%" stop-color="#FFC83D" />
+            </linearGradient>
+            <linearGradient id="fgMid" x1="16" y1="26" x2="16" y2="8" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#FF6A00" />
+              <stop offset="55%"  stop-color="#FF9E2C" />
+              <stop offset="100%" stop-color="#FFD97A" />
+            </linearGradient>
+            <linearGradient id="fgCore" x1="16" y1="26" x2="16" y2="13" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#FFB347" />
+              <stop offset="50%"  stop-color="#FFC83D" />
+              <stop offset="100%" stop-color="#FFF3CD" />
+            </linearGradient>
+            <filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="1" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#fGlow)">
+            <!-- Outer flame with multiple tongues -->
+            <path d="M16 2C16 2 9 9.5 9 16.5C9 19.5 10 21.5 11.5 23.5C11.5 21.5 12.5 19 13.5 17.5C14.5 16 15 15 14.5 13C16 15 17 16.5 17 19C17 20.5 16.5 22 16 23.5C18 22 19.5 19.5 19.5 17C19.5 16 19 14.5 19.5 13.5C20 12.5 21 14 20.5 16C21.5 14.5 23 12 23 9.5C23 6 16 2 16 2Z"
+              fill="url(#fgOuter)" />
+            <!-- Left tongue -->
+            <path d="M12 8C12 8 9 12.5 9 16C9 18 9.5 20 10.5 22C10 20 10 18 10.5 16.5C11 14.5 12 11 12 8Z"
+              fill="url(#fgOuter)" opacity="0.6" />
+            <!-- Middle body -->
+            <path d="M16 7C16 7 11 13 11 18.5C11 21 12 23 14 25C13.5 23 13 21 14 19C15 17 16 15.5 16 13.5C16 15.5 17 17 18 19C19 21 18.5 23 18 25C20 23 21 21 21 18.5C21 13 16 7 16 7Z"
+              fill="url(#fgMid)" />
+            <!-- Inner core -->
+            <path d="M16 12C16 12 13 16.5 13 19.5C13 22 14 24 16 26C18 24 19 22 19 19.5C19 16.5 16 12 16 12Z"
+              fill="url(#fgCore)" opacity="0.92" />
+            <!-- Hot center highlight -->
+            <ellipse cx="16" cy="22" rx="1.8" ry="3" fill="#FFF8E1" opacity="0.5" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ── Title ── -->
+    <div class="streak-title">Learning Streak</div>
+
+    <!-- ── Main Number ── -->
+    <div class="streak-number">
+      <span class="number">12</span>
+      <span class="label">Days</span>
+    </div>
+
+    <!-- ── Subtitle ── -->
+    <div class="streak-subtitle">Keep it up!</div>
+
+    <!-- ── Bottom Graph ── -->
+    <div class="graph-container">
+      <svg class="graph-svg" viewBox="0 0 272 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="graphStroke" x1="0" y1="0" x2="272" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%"   stop-color="#FF7A00" />
+            <stop offset="100%" stop-color="#FFA726" />
+          </linearGradient>
+          <linearGradient id="graphFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stop-color="#FF7A00" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#FF7A00" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+
+        <!-- Area fill -->
+        <path class="graph-area"
+          d="M 0 44 C 20 42, 35 38, 54 36 C 73 34, 85 40, 108 32 C 131 24, 145 28, 162 22 C 179 16, 195 20, 216 14 C 237 8, 252 10, 272 6 L 272 56 L 0 56 Z"
+          fill="url(#graphFill)" />
+
+        <!-- Line -->
+        <path class="graph-line"
+          d="M 0 44 C 20 42, 35 38, 54 36 C 73 34, 85 40, 108 32 C 131 24, 145 28, 162 22 C 179 16, 195 20, 216 14 C 237 8, 252 10, 272 6"
+          fill="none"
+          stroke="url(#graphStroke)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+        <!-- Endpoint group -->
+        <g class="graph-endpoint">
+          <circle class="endpoint-pulse" cx="272" cy="6" r="6" fill="#FF7A00" opacity="0.2" />
+          <circle class="endpoint-dot" cx="272" cy="6" r="3.2" fill="#FFA726" />
+          <circle cx="272" cy="6" r="1.4" fill="#FFF" opacity="0.85" />
+        </g>
+      </svg>
+    </div>
+
+  </div>
+
+</body>
+</html>

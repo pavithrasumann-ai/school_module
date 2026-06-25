@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import { notifications as initialNotifications } from '../data/mockData'
 
 const AppContext = createContext(null)
 
@@ -34,6 +35,27 @@ export function AppProvider({ children }) {
     return localStorage.getItem('school_level') || 'higher_secondary'
   })
 
+  const [notifications, setNotificationsState] = useState(() => {
+    const saved = localStorage.getItem('school_notifications')
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved)
+        if (parsed.length < 10) {
+          localStorage.setItem('school_notifications', JSON.stringify(initialNotifications))
+          return initialNotifications
+        }
+        return parsed
+      } catch (e) {}
+    }
+    localStorage.setItem('school_notifications', JSON.stringify(initialNotifications))
+    return initialNotifications
+  })
+
+  const setNotifications = (newNotifs) => {
+    setNotificationsState(newNotifs)
+    localStorage.setItem('school_notifications', JSON.stringify(newNotifs))
+  }
+
   const setSchoolType = (val) => {
     setSchoolTypeState(val)
     localStorage.setItem('school_type', val)
@@ -56,6 +78,7 @@ export function AppProvider({ children }) {
       sidebarCollapsed, setSidebarCollapsed,
       schoolType, setSchoolType,
       schoolLevel, setSchoolLevel,
+      notifications, setNotifications,
     }}>
       {children}
     </AppContext.Provider>

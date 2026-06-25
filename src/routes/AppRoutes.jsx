@@ -34,6 +34,9 @@ import StudentNotifications from '../pages/StudentNotifications'
 import StudentAIInsights from '../pages/StudentAIInsights'
 import StudentProfileSettings from '../pages/StudentProfileSettings'
 import StudentHelpSupport from '../pages/StudentHelpSupport'
+import StudentAnnouncements from '../pages/StudentAnnouncements'
+import StudentLibrary from '../pages/StudentLibrary'
+import StudentHallTicket from '../pages/StudentHallTicket'
 
 export default function AppRoutes(){
   return (
@@ -52,6 +55,9 @@ export default function AppRoutes(){
       <Route path="/student/ai-insights" element={<StudentAIInsights />} />
       <Route path="/student/profile-settings" element={<StudentProfileSettings />} />
       <Route path="/student/help-support" element={<StudentHelpSupport />} />
+      <Route path="/student/announcements" element={<StudentAnnouncements />} />
+      <Route path="/student/library" element={<StudentLibrary />} />
+      <Route path="/student/hall-ticket" element={<StudentHallTicket />} />
       <Route path="/" element={<Dashboard/>} />
       <Route path="/attendance" element={<Attendance/>} />
       <Route path="/assignments" element={<Assignments/>} />

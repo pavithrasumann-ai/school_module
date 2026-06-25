@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Clock, TrendingUp, AlertTriangle, CheckCircle, Info, Calendar, Sparkles } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
@@ -21,24 +22,58 @@ const SUMMARY = [
 ]
 
 const HISTORY = [
-  { date: '2026-06-05', session: 'Morning', status: 'Present', time: '08:15 AM', remarks: 'On-time' },
-  { date: '2026-06-05', session: 'Afternoon', status: 'Present', time: '01:22 PM', remarks: 'Lab session' },
-  { date: '2026-06-04', session: 'Morning', status: 'Present', time: '08:28 AM', remarks: 'On-time' },
-  { date: '2026-06-04', session: 'Afternoon', status: 'Present', time: '01:15 PM', remarks: 'Normal' },
-  { date: '2026-06-03', session: 'Morning', status: 'Late', time: '08:42 AM', remarks: 'Bus delayed' },
-  { date: '2026-06-03', session: 'Afternoon', status: 'Present', time: '01:20 PM', remarks: 'Normal' },
-  { date: '2026-06-02', session: 'Morning', status: 'Absent', time: '--', remarks: 'Sick leave' },
-  { date: '2026-06-02', session: 'Afternoon', status: 'Absent', time: '--', remarks: 'Sick leave' },
+  { date: '05 Jun', morning: 'Present', afternoon: 'Present', reason: 'On Time' },
+  { date: '04 Jun', morning: 'Present', afternoon: 'Present', reason: 'Normal' },
+  { date: '03 Jun', morning: 'Late', afternoon: 'Present', reason: 'Bus Delayed' },
+  { date: '02 Jun', morning: 'Absent', afternoon: 'Absent', reason: 'Sick Leave' },
 ]
 
 export default function StudentAttendance() {
   const [bunkCount, setBunkCount] = useState(1)
+  const [highlightedSubject, setHighlightedSubject] = useState(null)
+  const [highlightedHistory, setHighlightedHistory] = useState(false)
+  const location = useLocation()
+  
+  const subjectCardRef = useRef(null)
+  const historyRef = useRef(null)
+
   const currentPresent = 142
   const currentTotal = 148
 
   const projectedPercent = ((currentPresent) / (currentTotal + bunkCount)) * 100
   let maxBunks = 0
   while (((currentPresent) / (currentTotal + maxBunks + 1)) * 100 >= 75) maxBunks++
+
+  useEffect(() => {
+    if (location.state) {
+      if (location.state.highlightSubject) {
+        const sub = location.state.highlightSubject
+        setHighlightedSubject(sub)
+        const timer = setTimeout(() => setHighlightedSubject(null), 1500)
+        return () => clearTimeout(timer)
+      } else if (location.state.highlightHistory) {
+        setHighlightedHistory(true)
+        const timer = setTimeout(() => setHighlightedHistory(false), 1500)
+        return () => clearTimeout(timer)
+      }
+    }
+  }, [location.state])
+
+  useEffect(() => {
+    if (highlightedSubject) {
+      if (subjectCardRef.current) {
+        subjectCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
+  }, [highlightedSubject])
+
+  useEffect(() => {
+    if (highlightedHistory) {
+      if (historyRef.current) {
+        historyRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
+  }, [highlightedHistory])
 
   return (
     <PageWrapper>
@@ -58,87 +93,147 @@ export default function StudentAttendance() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-sm text-[#0F172A]">Monthly Trends</h3>
-            <span className="text-[10px] font-bold text-[#64748B] bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-lg">Last 6 Months</span>
+      <div className="flex flex-col gap-6">
+        {/* Trends & Subjects Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Monthly Trends (2/3 width) */}
+          <div className="lg:col-span-2 bg-white rounded-[20px] border border-[#E2E8F0] pt-6 px-6 pb-4 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="font-bold text-sm text-[#0F172A]">Monthly Trends</h3>
+              <span className="text-[10px] font-bold text-[#64748B] bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-lg">Last 6 Months</span>
+            </div>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={monthlyAttendance} margin={{ top: 0, right: 0, left: -25, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 700 }} />
+                  <YAxis domain={[80, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 700 }} />
+                  <Tooltip contentStyle={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, fontSize: 11 }} cursor={{ fill: '#f8fafc' }} />
+                  <Bar dataKey="rate" fill="#22C55E" radius={[6, 6, 0, 0]} maxBarSize={30} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthlyAttendance} margin={{ top: 0, right: 0, left: -25, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 700 }} />
-                <YAxis domain={[80, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 700 }} />
-                <Tooltip contentStyle={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, fontSize: 11 }} cursor={{ fill: '#f8fafc' }} />
-                <Bar dataKey="rate" fill="#22C55E" radius={[6, 6, 0, 0]} maxBarSize={30} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
 
-        <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
-          <h3 className="font-bold text-sm text-[#0F172A] mb-6">Subject-wise Attendance</h3>
-          <div className="space-y-4">
-            {SUBJECT_STATS.map(({ subject, rate, present, total }, idx) => (
-              <div key={subject}>
-                <div className="flex items-center justify-between mb-1.5 text-xs">
-                  <span className="font-bold text-[#0F172A]">{subject}</span>
-                  <div className="flex gap-2 font-semibold text-[#64748B]">
-                    <span>{present}/{total}</span>
-                    <span className={rate >= 90 ? 'text-[#22C55E]' : rate >= 75 ? 'text-[#F59E0B]' : 'text-[#EF4444]'}>{rate}%</span>
+          {/* Subject-wise Attendance (1/3 width) */}
+          <div 
+            ref={subjectCardRef}
+            className={`bg-white rounded-[20px] border p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)] transition-all ${
+              highlightedSubject ? 'flash-highlight-effect border-emerald-500' : 'border-[#E2E8F0]'
+            }`}
+          >
+            <h3 className="font-bold text-sm text-[#0F172A] mb-5">Subject-wise Attendance</h3>
+            <div className="space-y-3.5">
+              {SUBJECT_STATS.map((s, idx) => (
+                <div key={idx} className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
+                  highlightedSubject === s.subject ? 'bg-emerald-50/70 border-emerald-350 scale-[1.02] shadow-sm' : 'bg-slate-50/50 border-slate-100'
+                }`}>
+                  <div>
+                    <p className="text-xs font-bold text-[#0F172A]">{s.subject}</p>
+                    <p className="text-[10px] text-[#64748B] mt-0.5">{s.present} of {s.total} classes</p>
+                  </div>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                      s.rate >= 90 
+                        ? 'bg-emerald-50 text-[#22C55E] border-emerald-100' 
+                        : s.rate >= 85 
+                        ? 'bg-amber-50 text-[#F59E0B] border-amber-100' 
+                        : 'bg-rose-50 text-[#EF4444] border-rose-100'
+                    }`}>{s.rate}%</span>
                   </div>
                 </div>
-                <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${rate}%` }} transition={{ duration: 0.6, delay: 0.05 * idx }}
-                    className={`h-full rounded-full ${rate >= 90 ? 'bg-[#22C55E]' : rate >= 75 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]'}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Lower Grid (Forecast & History) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Forecast (h-fit to prevent stretching) */}
+          <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)] flex flex-col h-fit">
+            <div>
+              <h3 className="font-bold text-sm text-[#0F172A] flex items-center gap-1.5 mb-2">
+                <Sparkles size={16} className="text-[#22C55E]" /> Attendance Forecast
+              </h3>
+              <p className="text-xs text-[#64748B] leading-relaxed mb-4">AI-driven attendance prediction and risk assessment.</p>
+              
+              <div className="space-y-3">
+                <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
+                  <span className="text-xs text-[#64748B] font-semibold">Current Attendance</span>
+                  <span className="text-xs font-bold text-[#0F172A]">96%</span>
+                </div>
+                <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
+                  <span className="text-xs text-[#64748B] font-semibold">Classes Attended</span>
+                  <span className="text-xs font-bold text-[#0F172A]">142/148</span>
+                </div>
+                <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
+                  <span className="text-xs text-[#64748B] font-semibold">Safe Leaves Left</span>
+                  <span className="text-xs font-bold text-[#22C55E]">2</span>
+                </div>
+                <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
+                  <span className="text-xs text-[#64748B] font-semibold">Minimum Required</span>
+                  <span className="text-xs font-bold text-[#64748B]">75%</span>
+                </div>
+                <div className="flex justify-between items-center py-1.5">
+                  <span className="text-xs text-[#64748B] font-semibold">Risk Level</span>
+                  <span className="text-xs font-bold text-[#22C55E] bg-emerald-50 px-2 py-0.5 rounded uppercase tracking-wider text-[10px]">Low</span>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
-          <h3 className="font-bold text-sm text-[#0F172A] flex items-center gap-1.5 mb-2"><Sparkles size={16} className="text-[#22C55E]" /> Smart Bunk Advisor</h3>
-          <p className="text-xs text-[#64748B] leading-relaxed">Simulate bunks vs. 75% threshold.</p>
-          <div className="my-5 p-4 bg-slate-50 border border-slate-100 rounded-2xl space-y-4 text-center">
-            <div><p className="text-xs font-semibold text-[#64748B]">Sessions conducted</p><p className="font-manrope text-xl font-bold text-[#0F172A]">{currentTotal}</p></div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Bunks: {bunkCount}</label>
-              <input type="range" min="1" max="20" value={bunkCount} onChange={(e) => setBunkCount(+e.target.value)} className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#22C55E]" />
             </div>
-            <div className="pt-2 border-t border-slate-200/50">
-              <p className="text-xs font-semibold text-[#64748B]">Projected Rate</p>
-              <p className={`font-manrope text-2xl font-bold ${projectedPercent >= 75 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>{projectedPercent.toFixed(1)}%</p>
+
+            <div className="mt-4 p-3 bg-emerald-50/50 border border-emerald-100 rounded-xl text-xs text-[#16A34A] leading-relaxed font-semibold">
+              <h3 className="text-[10px] uppercase font-bold tracking-wider text-[#22C55E] mb-1">AI Prediction</h3>
+              "You can safely miss 2 more classes this week while maintaining attendance above 75%."
             </div>
           </div>
-          <div className={`p-3 rounded-xl flex items-start gap-2 text-xs font-semibold leading-relaxed border ${projectedPercent >= 75 ? 'bg-emerald-50/50 border-emerald-100 text-emerald-700' : 'bg-rose-50/50 border-rose-100 text-rose-700'}`}>
-            <Info size={16} className="shrink-0 mt-0.5" />
-            {projectedPercent >= 75 ? <span>Safe. Up to <b>{maxBunks}</b> bunks remaining.</span> : <span>Danger! You'll drop below 75%.</span>}
-          </div>
-        </div>
 
-        <div className="lg:col-span-2 bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
-          <h3 className="font-bold text-sm text-[#0F172A] mb-6 flex items-center gap-1.5"><Calendar size={16} className="text-[#64748B]" /> Attendance History</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead><tr className="border-b border-slate-100 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
-                <th className="pb-3 pr-2">Date</th><th className="pb-3 px-2">Session</th><th className="pb-3 px-2">Time</th><th className="pb-3 px-2">Status</th><th className="pb-3 pl-2">Remarks</th>
-              </tr></thead>
-              <tbody className="divide-y divide-slate-100 text-xs font-semibold">
-                {HISTORY.map((h, i) => (
-                  <tr key={i} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="py-3 pr-2 text-[#0F172A]">{h.date}</td>
-                    <td className="py-3 px-2 text-[#64748B]">{h.session}</td>
-                    <td className="py-3 px-2 font-mono text-[11px] text-[#0F172A]">{h.time}</td>
-                    <td className="py-3 px-2"><span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${h.status === 'Present' ? 'bg-emerald-50 text-[#22C55E]' : h.status === 'Late' ? 'bg-amber-50 text-[#F59E0B]' : 'bg-rose-50 text-[#EF4444]'}`}>{h.status}</span></td>
-                    <td className="py-3 pl-2 text-[#64748B] font-normal">{h.remarks}</td>
+          {/* Attendance History (h-fit to prevent stretching and remove extra whitespace) */}
+          <div 
+            ref={historyRef}
+            className={`lg:col-span-2 bg-white rounded-[20px] border p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)] h-fit transition-all ${
+              highlightedHistory ? 'flash-highlight-effect border-emerald-500' : 'border-[#E2E8F0]'
+            }`}
+          >
+            <h3 className="font-bold text-sm text-[#0F172A] mb-6 flex items-center gap-1.5"><Calendar size={16} className="text-[#64748B]" /> Attendance History</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+                    <th className="pb-3 pr-2">Date</th>
+                    <th className="pb-3 px-2">Morning</th>
+                    <th className="pb-3 px-2">Afternoon</th>
+                    <th className="pb-3 pl-2">Reason</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs font-semibold">
+                  {HISTORY.map((h, i) => {
+                    const getStatusBadge = (status) => {
+                      if (status === 'Present') return 'bg-emerald-50 text-[#22C55E]'
+                      if (status === 'Late') return 'bg-amber-50 text-[#F59E0B]'
+                      if (status === 'Absent') return 'bg-rose-50 text-[#EF4444]'
+                      return 'bg-slate-50 text-slate-500'
+                    }
+                    const isLateHighlighted = highlightedHistory && h.morning === 'Late'
+                    return (
+                      <tr key={i} className={`transition-all ${isLateHighlighted ? 'bg-amber-55 text-slate-900 border-l-4 border-l-amber-400 font-bold scale-[1.01] shadow-sm' : 'hover:bg-slate-50/50'}`}>
+                        <td className="py-3.5 pr-2 pl-1 text-[#0F172A]">{h.date}</td>
+                        <td className="py-3.5 px-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${getStatusBadge(h.morning)}`}>
+                            {h.morning}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-2">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${getStatusBadge(h.afternoon)}`}>
+                            {h.afternoon}
+                          </span>
+                        </td>
+                        <td className="py-3.5 pl-2 text-[#64748B] font-normal">{h.reason}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

@@ -84,9 +84,17 @@ export const activities = [
 ];
 
 export const notifications = [
-  { id: 1, title: 'Safety Alert', description: 'Sudharsanan has boarded Bus 12', type: 'alert', time: '10 mins ago', read: false },
-  { id: 2, title: 'Exam Reminder', description: 'Physics Internal starts tomorrow', type: 'exam', time: '1 hour ago', read: false },
-  { id: 3, title: 'New Assignment', description: 'Chemistry Lab report due Friday', type: 'assignment', time: '2 hours ago', read: true },
+  { id: 1, type: 'Assignments', title: 'Mathematics Assignment Due Tomorrow', desc: 'Algebra Worksheet – Chapter 5 is due on June 10, 2026. Submit before 11:59 PM.', time: '2 hours ago', read: false, iconName: 'BookOpen', color: 'text-[#3B82F6]', bg: 'bg-blue-50' },
+  { id: 2, type: 'Examinations', title: 'Final Exam Schedule Released', desc: 'Final examinations begin June 20, 2026. Download your hall ticket from the Examinations module.', time: '5 hours ago', read: false, iconName: 'Calendar', color: 'text-[#8B5CF6]', bg: 'bg-violet-50' },
+  { id: 3, type: 'Attendance', title: 'Attendance Warning – Chemistry', desc: 'Your attendance in Chemistry is 88%. Maintain above 85% to avoid shortage.', time: '1 day ago', read: false, iconName: 'AlertTriangle', color: 'text-[#F59E0B]', bg: 'bg-amber-50' },
+  { id: 4, type: 'Announcements', title: 'Cultural Fest Registration Open', desc: 'Annual cultural fest "Spectra 2026" registrations open. Last date: June 15, 2026.', time: '1 day ago', read: true, iconName: 'Megaphone', color: 'text-[#22C55E]', bg: 'bg-emerald-50' },
+  { id: 5, type: 'Assignments', title: 'Physics Lab Report Graded', desc: 'You scored 85/100 on Newton Laws Lab Report. Check teacher feedback in Assignments.', time: '2 days ago', read: true, iconName: 'BookOpen', color: 'text-[#3B82F6]', bg: 'bg-blue-50' },
+  { id: 6, type: 'General', title: 'Library Book Return Reminder', desc: '"Data Structures & Algorithms" is due for return on June 12, 2026.', time: '2 days ago', read: true, iconName: 'Bell', color: 'text-[#64748B]', bg: 'bg-slate-50' },
+  { id: 7, type: 'Announcements', title: 'Sports Day – June 25', desc: 'Annual sports day on June 25. All students must report to the ground by 8:00 AM.', time: '3 days ago', read: true, iconName: 'Megaphone', color: 'text-[#22C55E]', bg: 'bg-emerald-50' },
+  { id: 8, type: 'Examinations', title: 'Internal Assessment Marks Published', desc: 'CA-3 marks for all subjects are published. Check the Examinations module.', time: '4 days ago', read: true, iconName: 'Calendar', color: 'text-[#8B5CF6]', bg: 'bg-violet-50' },
+  { id: 9, type: 'Attendance', title: 'Late Entry Recorded', desc: 'A late entry was recorded on June 3 at 08:42 AM. Reason: Bus delayed.', time: '5 days ago', read: true, iconName: 'AlertTriangle', color: 'text-[#F59E0B]', bg: 'bg-amber-50' },
+  { id: 10, type: 'General', title: 'Fee Payment Due – Sem 4', desc: 'Semester 4 fee payment of ₹45,000 is due by June 30, 2026.', time: '1 week ago', read: true, iconName: 'Bell', color: 'text-[#64748B]', bg: 'bg-slate-50' },
+  { id: 11, type: 'AI Insights', title: 'New Study Recommendation', desc: 'AI recommends practicing Algebra Chapter 5 to improve your performance.', time: '3 hours ago', read: false, iconName: 'Sparkles', color: 'text-[#22C55E]', bg: 'bg-emerald-50' },
 ];
 
 export const achievements = [

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sparkles, TrendingUp, BookOpen, Target, AlertTriangle, Clock, Brain, Send, MessageSquare, Award, Zap, Shield, ChevronRight, BarChart3, Activity } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts'
@@ -80,8 +81,35 @@ export default function StudentAIInsights() {
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const chatEndRef = useRef(null)
+  
+  const [highlightedRec, setHighlightedRec] = useState(null)
+  const recRefs = useRef({})
+  const location = useLocation()
 
-  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
+  useEffect(() => {
+    if (location.state && location.state.highlightRecommendation) {
+      const recTitle = location.state.highlightRecommendation
+      setHighlightedRec(recTitle)
+      
+      const timer = setTimeout(() => {
+        setHighlightedRec(null)
+      }, 1500)
+      return () => clearTimeout(timer)
+    }
+  }, [location.state])
+
+  useEffect(() => {
+    if (highlightedRec) {
+      const el = recRefs.current[highlightedRec]
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
+  }, [highlightedRec])
 
   const handleSend = () => {
     if (!input.trim()) return
@@ -174,19 +202,24 @@ export default function StudentAIInsights() {
       <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-6 shadow-[0_4px_12px_rgba(15,23,42,0.02)]">
         <h3 className="font-bold text-sm text-[#0F172A] flex items-center gap-1.5 mb-5"><Zap size={16} className="text-[#F59E0B]" /> Smart Learning Recommendations</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {RECOMMENDATIONS.map((r, idx) => (
-            <motion.div key={idx} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
-              className="p-4 bg-slate-50 border border-slate-100 rounded-2xl hover:border-[#22C55E]/30 transition-colors group cursor-pointer">
-              <div className="flex items-start gap-3">
-                <div className={`inline-flex p-2 rounded-xl shrink-0 ${r.bg}`}><r.icon size={16} className={r.color} /></div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#0F172A] group-hover:text-[#22C55E] transition-colors">{r.title}</h4>
-                  <p className="text-[11px] text-[#64748B] mt-1 leading-relaxed">{r.desc}</p>
-                  <span className={`inline-block mt-2 text-[9px] font-bold uppercase px-2 py-0.5 rounded border ${r.priority === 'High' ? 'bg-rose-50 text-[#EF4444] border-rose-100' : 'bg-amber-50 text-[#F59E0B] border-amber-100'}`}>{r.priority}</span>
+          {RECOMMENDATIONS.map((r, idx) => {
+            const isHighlighted = highlightedRec === r.title
+            return (
+              <motion.div key={idx} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
+                ref={el => recRefs.current[r.title] = el}
+                className={`p-4 bg-slate-50 border rounded-2xl transition-all group cursor-pointer ${
+                  isHighlighted ? 'flash-highlight-effect border-emerald-500' : 'border-slate-100 hover:border-[#22C55E]/30'
+                }`}>
+                <div className="flex items-start gap-3">
+                  <div className={`inline-flex p-2 rounded-xl shrink-0 ${r.bg}`}><r.icon size={16} className={r.color} /></div>
+                  <div>
+                    <h4 className="text-xs font-bold text-[#0F172A] group-hover:text-[#22C55E] transition-colors">{r.title}</h4>
+                    <p className="text-[11px] text-[#64748B] mt-1 leading-relaxed">{r.desc}</p>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            )
+          })}
         </div>
       </div>
 
